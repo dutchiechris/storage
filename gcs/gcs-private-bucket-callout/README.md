@@ -18,7 +18,7 @@ URLs, no service account keys, no proxy VMs.
 > **Use a disposable project.** These steps create a VPC, a Cloud NAT gateway, a load balancer, a Cloud
 > Run service with `--min-instances=1`, a private CA (optional section), and a test VM. Running them
 > in a disposable project means you can delete the whole project when you're done instead of
-> unpicking individual resources.
+> deleting individual resources.
 
 ---
 
@@ -69,7 +69,7 @@ sequenceDiagram
 * **Client VM:** Sends unauthenticated `GET` requests to the load balancer's internal IP address.
 * **Regional internal ALB:** Intercepts request headers with a Service Extension before forwarding to the backend bucket.
 * **Cloud Run callout:** A Go `ext_proc` gRPC microservice behind a Serverless NEG that injects `authorization: Bearer <token>` on every request.
-* **Metadata server:** Cloud Run's local instance metadata server, which mints OAuth2 access tokens downscoped to `devstorage.read_only` (`enforce_scopes=true`) for the callout's attached service account.
+* **Metadata server:** Cloud Run's local instance metadata server, which mints OAuth2 access tokens downscoped to `devstorage.read_only` for the callout's attached service account.
 * **Backend bucket:** Maps incoming `GET` and `HEAD` requests directly to the target single-region Cloud Storage bucket in the same region.
 * **Private bucket:** A single-region Cloud Storage bucket with `publicAccessPrevention=enforced` and read-only access granted solely to the callout's service account.
 
@@ -386,7 +386,7 @@ curl -i "http://${ILB_IP}/assets/hello-world.txt"
 HTTP/1.1 200 OK
 content-type: text/plain
 x-guploader-customer: cloud-storage
-...
+
 Private object served through a regional internal ALB backend bucket.
 ```
 
