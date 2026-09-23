@@ -613,6 +613,8 @@ gcloud compute ssh client-vm --zone="${ZONE}" --tunnel-through-iap
 
 **[client-vm]** Fetch the object over HTTPS with no extra flags:
 
+> [!NOTE] Certificate provisioning and propagation can take several minutes. If you encounter `curl: (35) TLS connect error: error:0A000410:SSL routines::ssl/tls alert handshake failure`, wait 5 to 10 minutes and try again.
+
 ```bash
 curl -i https://assets.corp.internal/assets/hello-world.txt
 ```
