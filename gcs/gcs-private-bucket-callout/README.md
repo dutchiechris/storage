@@ -13,8 +13,6 @@ callout injects an `authorization: Bearer <token>` header on every request, allo
 clients to read objects from a **private** bucket with a plain `curl` command. No SDK, no signed
 URLs, no service account keys, no proxy VMs.
 
-
-
 > [!NOTE]
 > See [External Application Load Balancer with Private Buckets](https://docs.cloud.google.com/load-balancing/docs/https/setup-global-ext-https-buckets#enable_private_bucket_access)
 > for a built-in solution for External clients. Unfortunately, there is no comparable feature for Internal clients.
@@ -613,7 +611,8 @@ gcloud compute ssh client-vm --zone="${ZONE}" --tunnel-through-iap
 
 **[client-vm]** Fetch the object over HTTPS with no extra flags:
 
-> [!NOTE] Certificate provisioning and propagation can take several minutes. If you encounter `curl: (35) TLS connect error: error:0A000410:SSL routines::ssl/tls alert handshake failure`, wait 5 to 10 minutes and try again.
+> [!NOTE]
+> Certificate provisioning and propagation can take several minutes. If you encounter `curl: (35) TLS connect error: error:0A000410:SSL routines::ssl/tls alert handshake failure`, wait 5 to 10 minutes and try again.
 
 ```bash
 curl -i https://assets.corp.internal/assets/hello-world.txt
