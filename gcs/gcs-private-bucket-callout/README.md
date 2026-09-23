@@ -1,5 +1,8 @@
 # Private Cloud Storage from a regional internal load balancer, without signed URLs
 
+> [!TIP]
+> This repo provides the "how" and accompanies the blog post [Private GCS via Internal Load Balancers: No Client Auth Required](https://www.beginswithdata.com/2026/09/22/private-gcs-via-ilb/). Please read it for context and lessons learned.
+
 ## Goal
 Allow internal clients unauthenticated read access to a private Cloud Storage bucket.
 
@@ -10,33 +13,19 @@ callout injects an `authorization: Bearer <token>` header on every request, allo
 clients to read objects from a **private** bucket with a plain `curl` command. No SDK, no signed
 URLs, no service account keys, no proxy VMs.
 
+
+
 > [!NOTE]
 > See [External Application Load Balancer with Private Buckets](https://docs.cloud.google.com/load-balancing/docs/https/setup-global-ext-https-buckets#enable_private_bucket_access)
 > for a built-in solution for External clients. Unfortunately, there is no comparable feature for Internal clients.
-
-> [!TIP]
-> **Use a disposable project.** These steps create a VPC, a Cloud NAT gateway, a load balancer, a Cloud
-> Run service with `--min-instances=1`, a private CA (optional section), and a test VM. Running them
-> in a disposable project means you can delete the whole project when you're done instead of
-> deleting individual resources.
 
 ---
 
 ## Contents
 
-| File | Purpose |
-| :--- | :--- |
-| `main.go` | Envoy `ext_proc` gRPC callout that injects the bearer token. |
-| `go.mod` / `go.sum` | Pinned dependencies. |
-| `Dockerfile` | Builds to a 5.4 MB distroless image that exposes port 8080. |
-
-```bash
-git clone https://github.com/dutchiechris/storage.git
-cd storage/gcs/gcs-private-bucket-callout
-```
-
-Every command below is run from the `gcs/gcs-private-bucket-callout` directory unless it is marked
-**[client-vm]**.
+* `main.go`:   Envoy `ext_proc` gRPC callout that injects the bearer token.
+* `go.mod` / `go.sum`:  Pinned dependencies.
+* `Dockerfile`:  Builds to a 5.4 MB distroless image that exposes port 8080.
 
 ---
 
@@ -54,7 +43,7 @@ sequenceDiagram
 
     Note over CR,Meta: Background ticker refreshes<br/>the token before expiry
     CR->>Meta: GET .../token?enforce_scopes=true&scopes=...devstorage.read_only
-    Meta-->>CR: ya29... (cached in RAM, <1 µs lookup)
+    Meta-->>CR: Authorization: Bearer <token> (cached in RAM)
 
     Client->>ALB: GET /assets/hello-world.txt (no auth)
     ALB->>CR: ext_proc RequestHeaders
@@ -77,7 +66,24 @@ sequenceDiagram
 
 ## 1. Environment
 
-All steps should be run from a terminal with `gcloud` available and full permissions on the project. Set variables as applicable for your environment:
+> [!TIP]
+> **Use a disposable project.** These steps create a VPC, a Cloud NAT gateway, a load balancer, a Cloud
+> Run service, a private CA (optional section), and a test VM. Running them
+> in a disposable project means you can delete the whole project when you're done instead of
+> deleting individual resources.
+
+All steps should be run from a terminal with `gcloud` available and full permissions on the project.
+
+Clone this project and change into the `gcs/gcs-private-bucket-callout` directory:
+```bash
+git clone https://github.com/dutchiechris/storage.git
+cd storage/gcs/gcs-private-bucket-callout
+```
+
+Every command below is run from the `gcs/gcs-private-bucket-callout` directory unless it is marked **[client-vm]**.
+
+Set variables as applicable for your environment:
+
 ```bash
 export PROJECT_ID="REPLACE-ME"
 export PROJECT_NUMBER=$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')
